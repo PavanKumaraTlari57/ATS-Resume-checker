@@ -10,6 +10,8 @@ import api from "./api"
 import Register from "./pages/Register"
 import Login from "./pages/Login"
 import Analyze from "./pages/Analyze"
+import MyAnalyses from "./pages/MyAnalyses"
+import AnalysisDetail from "./pages/AnalysisDetail"
 
 function Home() {
   return (
@@ -53,6 +55,9 @@ function Dashboard() {
       <Link to="/analyze" className="mb-4 block text-blue-600 underline">
         Analyze a resume
       </Link>
+      <Link to="/analyses" className="mb-4 block text-blue-600 underline">
+        My Analyses
+      </Link>
       <button
         onClick={handleLogout}
         className="rounded bg-slate-800 px-4 py-2 text-white"
@@ -72,6 +77,8 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/analyze" element={<Analyze />} />
+        <Route path="/analyses" element={<MyAnalyses />} />
+        <Route path="/analyses/:id" element={<AnalysisDetail />} />
       </Routes>
     </BrowserRouter>
   )
