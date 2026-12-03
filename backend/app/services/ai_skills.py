@@ -7,7 +7,7 @@ from google.genai import types
 
 load_dotenv()
 
-MODEL_NAME = "gemini-3.8-flash"
+MODEL_NAME = "gemini-3.5-flash-lite"
 
 PROMPT = """You are a resume analysis tool.
 

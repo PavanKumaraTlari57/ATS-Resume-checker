@@ -9,6 +9,7 @@ import {
 import api from "./api"
 import Register from "./pages/Register"
 import Login from "./pages/Login"
+import Analyze from "./pages/Analyze"
 
 function Home() {
   return (
@@ -49,6 +50,9 @@ function Dashboard() {
     <div className="p-6">
       <h1 className="mb-2 text-2xl font-bold">Hello, {user.name}!</h1>
       <p className="mb-4 text-slate-600">{user.email}</p>
+      <Link to="/analyze" className="mb-4 block text-blue-600 underline">
+        Analyze a resume
+      </Link>
       <button
         onClick={handleLogout}
         className="rounded bg-slate-800 px-4 py-2 text-white"
@@ -67,6 +71,7 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/analyze" element={<Analyze />} />
       </Routes>
     </BrowserRouter>
   )
