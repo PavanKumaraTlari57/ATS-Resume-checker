@@ -1,13 +1,6 @@
 import json
-import os
 
-from dotenv import load_dotenv
-from google import genai
-from google.genai import types
-
-load_dotenv()
-
-MODEL_NAME = "gemini-3.5-flash-lite"
+from app.services.gemini_client import generate_json_text
 
 PROMPT = """You are a resume analysis tool.
 
@@ -48,20 +41,14 @@ def _clean(skills) -> list[str]:
 
 
 def analyze_skills(resume_text: str, job_description: str) -> dict:
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-
-    response = client.models.generate_content(
-        model=MODEL_NAME,
-        contents=PROMPT.format(
+    response_text = generate_json_text(
+        PROMPT.format(
             resume_text=resume_text,
             job_description=job_description
-        ),
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json"
         )
     )
 
-    data = json.loads(response.text)
+    data = json.loads(response_text)
 
     resume_skills = _clean(data.get("resume_skills"))
     job_skills = _clean(data.get("job_skills"))

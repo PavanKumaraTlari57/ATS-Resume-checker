@@ -1,13 +1,6 @@
 import json
-import os
 
-from dotenv import load_dotenv
-from google import genai
-from google.genai import types
-
-from app.services.ai_skills import MODEL_NAME
-
-load_dotenv()
+from app.services.gemini_client import generate_json_text
 
 PROMPT = """You are a professional resume reviewer.
 
@@ -56,23 +49,17 @@ def generate_insights(
     job_description: str,
     result: dict
 ) -> dict:
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-
-    response = client.models.generate_content(
-        model=MODEL_NAME,
-        contents=PROMPT.format(
+    response_text = generate_json_text(
+        PROMPT.format(
             matched=", ".join(result["matched_skills"]) or "none",
             missing=", ".join(result["missing_skills"]) or "none",
             score=result["match_score"],
             resume_text=resume_text,
             job_description=job_description
-        ),
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json"
         )
     )
 
-    data = json.loads(response.text)
+    data = json.loads(response_text)
 
     return {
         "summary": str(data.get("summary", "")).strip(),
