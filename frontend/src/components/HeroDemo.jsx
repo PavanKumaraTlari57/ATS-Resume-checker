@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react"
 import resumeCard from "../assets/resume-card.webp"
 import DashboardPreview from "./DashboardPreview"
+import DashboardMobile from "./DashboardMobile"
 
 const SCAN_MS = 4000 // must match the animation time in index.css (4s)
-const TRANSFORM_DELAY_MS = 300 // how long the highlights stay before the swap
+const TRANSFORM_DELAY_MS = 900 // how long the highlights stay before the swap
 
 // Same corner shape as the resume picture
 const CORNERS = "3.8% / 4.55%"
@@ -22,12 +23,73 @@ const SECTIONS = [
 const BOX_LEFT = 33.9
 const BOX_WIDTH = 64.6
 
-const hints = {
-  idle: "Move your cursor over the resume to scan it",
-  scanning: "Scanning your resume...",
-  scanned:
-    "Scan complete: education, skills, projects, experience, and certifications found",
-  analyzed: "This is what ResuMetrX shows you. Move away to replay.",
+// Watches a screen condition, for example "is the screen narrower than 768px?"
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches)
+
+  useEffect(() => {
+    const media = window.matchMedia(query)
+    const update = () => setMatches(media.matches)
+
+    media.addEventListener("change", update)
+    update()
+
+    return () => media.removeEventListener("change", update)
+  }, [query])
+
+  return matches
+}
+
+function getHint(status, touchMode) {
+  if (status === "idle") {
+    return touchMode
+      ? "Tap the resume to scan it"
+      : "Move your cursor over the resume to scan it"
+  }
+  if (status === "scanning") return "Scanning your resume..."
+  if (status === "scanned") {
+    return "Scan complete: education, skills, projects, experience, and certifications found"
+  }
+  return touchMode
+    ? "This is what ResuMetrX shows you. Tap to replay."
+    : "This is what ResuMetrX shows you. Move away to replay."
+}
+
+// The resume picture with the boxes and the scan line on top of it
+function ResumeScan({ highlight, scanning }) {
+  return (
+    <>
+      <img
+        src={resumeCard}
+        alt="Sample resume of a software engineer"
+        draggable={false}
+        className="block h-full w-full select-none"
+      />
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+        style={{ borderRadius: CORNERS }}
+      >
+        {SECTIONS.map(({ name, top, height }) => (
+          <div
+            key={name}
+            className={`absolute rounded-xl bg-violet-500/15 ring-2 ring-violet-500 transition-opacity duration-500 ${
+              highlight[name] ? "opacity-100" : "opacity-0"
+            }`}
+            style={{
+              top: `${top}%`,
+              height: `${height}%`,
+              left: `${BOX_LEFT}%`,
+              width: `${BOX_WIDTH}%`,
+            }}
+          />
+        ))}
+
+        {scanning && <div className="scan-line" />}
+      </div>
+    </>
+  )
 }
 
 export default function HeroDemo() {
@@ -35,6 +97,11 @@ export default function HeroDemo() {
   const [status, setStatus] = useState("idle")
   const [highlight, setHighlight] = useState({})
   const timers = useRef([])
+
+  // compact = a narrow screen (phone): we use the tall dashboard
+  const compact = useMediaQuery("(max-width: 767px)")
+  // touchMode = the device cannot hover (phone or tablet): we use taps
+  const touchMode = useMediaQuery("(hover: none)")
 
   const showDashboard = status === "analyzed"
 
@@ -77,73 +144,91 @@ export default function HeroDemo() {
     setHighlight({})
   }
 
+  // Mouse: hover starts the scan and moving away resets it.
+  // Touch: a tap starts the scan, and a tap on the dashboard replays it.
+  const handlers = {
+    onMouseEnter: () => {
+      if (!touchMode) startScan()
+    },
+    onMouseLeave: () => {
+      if (!touchMode) resetScan()
+    },
+    onClick: () => {
+      if (!touchMode) return
+      if (status === "idle") startScan()
+      else if (status === "analyzed") resetScan()
+    },
+  }
+
   return (
     <div className="mx-auto w-full max-w-5xl">
-      <div
-        className="relative cursor-pointer shadow-2xl"
-        style={{
-          aspectRatio: "1155 / 966",
-          borderRadius: CORNERS,
-          containerType: "inline-size",
-        }}
-        onMouseEnter={startScan}
-        onMouseLeave={resetScan}
-      >
-        {/* Layer 1: the resume picture, with the boxes and the scan line */}
+      {compact ? (
+        /* Phone layout: the box changes from the resume to a taller dashboard */
+        <div className="cursor-pointer" {...handlers}>
+          {showDashboard ? (
+            <DashboardMobile />
+          ) : (
+            <div
+              className="relative shadow-2xl"
+              style={{ aspectRatio: "1155 / 966", borderRadius: CORNERS }}
+            >
+              <ResumeScan
+                highlight={highlight}
+                scanning={status === "scanning"}
+              />
+            </div>
+          )}
+        </div>
+      ) : (
+        /* Laptop and desktop layout: two layers of exactly the same size */
         <div
-          aria-hidden={showDashboard}
-          className={`absolute inset-0 transition-all duration-700 ${
-            showDashboard
-              ? "pointer-events-none scale-[0.97] opacity-0 blur-sm"
-              : "scale-100 opacity-100"
-          }`}
+          className="relative cursor-pointer shadow-2xl"
+          style={{
+            aspectRatio: "1155 / 966",
+            borderRadius: CORNERS,
+            containerType: "inline-size",
+          }}
+          {...handlers}
         >
-          <img
-            src={resumeCard}
-            alt="Sample resume of a software engineer"
-            draggable={false}
-            className="block h-full w-full select-none"
-          />
-
+          {/* Layer 1: the resume picture, with the boxes and the scan line */}
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden"
+            aria-hidden={showDashboard}
+            className={`absolute inset-0 transition-all duration-700 ${
+              showDashboard
+                ? "pointer-events-none scale-[0.97] opacity-0 blur-sm"
+                : "scale-100 opacity-100"
+            }`}
+          >
+            <ResumeScan
+              highlight={highlight}
+              scanning={status === "scanning"}
+            />
+          </div>
+
+          {/* Layer 2: the dashboard, exactly the same size as the resume */}
+          <div
+            aria-hidden={!showDashboard}
+            className={`absolute inset-0 overflow-hidden ring-1 ring-violet-400/30 transition-all duration-700 ${
+              showDashboard
+                ? "scale-100 opacity-100"
+                : "pointer-events-none scale-[0.98] opacity-0"
+            }`}
             style={{ borderRadius: CORNERS }}
           >
-            {SECTIONS.map(({ name, top, height }) => (
-              <div
-                key={name}
-                className={`absolute rounded-xl bg-violet-500/15 ring-2 ring-violet-500 transition-opacity duration-500 ${
-                  highlight[name] ? "opacity-100" : "opacity-0"
-                }`}
-                style={{
-                  top: `${top}%`,
-                  height: `${height}%`,
-                  left: `${BOX_LEFT}%`,
-                  width: `${BOX_WIDTH}%`,
-                }}
-              />
-            ))}
-
-            {status === "scanning" && <div className="scan-line" />}
+            <DashboardPreview active={showDashboard} />
           </div>
         </div>
+      )}
 
-        {/* Layer 2: the dashboard, exactly the same size as the resume */}
-        <div
-          aria-hidden={!showDashboard}
-          className={`absolute inset-0 overflow-hidden ring-1 ring-violet-400/30 transition-all duration-700 ${
-            showDashboard
-              ? "scale-100 opacity-100"
-              : "pointer-events-none scale-[0.98] opacity-0"
-          }`}
-          style={{ borderRadius: CORNERS }}
-        >
-          <DashboardPreview active={showDashboard} />
-        </div>
-      </div>
+      <p className="mt-3 text-center text-sm text-slate-400">
+        {getHint(status, touchMode)}
+      </p>
 
-      <p className="mt-3 text-center text-sm text-slate-400">{hints[status]}</p>
+      {compact && (
+        <p className="mt-2 text-center text-xs text-violet-300">
+          💻 Open on a laptop for a better view
+        </p>
+      )}
     </div>
   )
 }

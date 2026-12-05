@@ -1,39 +1,17 @@
-// A demo analysis dashboard shown in the hero section.
+// A demo analysis dashboard shown in the hero section on laptops and desktops.
 // It has the same shape as the resume picture, and all sizes use "cqw"
 // (a percentage of the box width), so it scales with the resume.
-// Demo data: the job needs 10 skills and the resume has 7 of them = 70%.
 
-const REQUIRED = 10
-
-const matched = [
-  "JavaScript",
-  "HTML",
-  "CSS",
-  "SQL",
-  "Git & GitHub",
-  "Python",
-  "Data Structures",
-]
-const missing = ["React", "REST APIs", "Docker"]
-
-const score = Math.round((matched.length / REQUIRED) * 100)
-
-// Skills analysis: how many required skills you have in each group
-const groups = [
-  { name: "Programming", have: 2, need: 2 },
-  { name: "Web development", have: 2, need: 4 },
-  { name: "Databases and tools", have: 2, need: 3 },
-  { name: "CS fundamentals", have: 1, need: 1 },
-]
-
-const suggestions = [
-  "Add React to your skills and build one small project with it.",
-  "Learn REST API basics and mention an API you built.",
-  "Learn Docker basics and add it to your skills.",
-]
-
-const RADIUS = 42
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+import {
+  CIRCUMFERENCE,
+  RADIUS,
+  REQUIRED,
+  groups,
+  matched,
+  missing,
+  score,
+  suggestions,
+} from "./dashboardData"
 
 function Label({ children }) {
   return (
