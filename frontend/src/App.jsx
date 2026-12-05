@@ -12,20 +12,7 @@ import Login from "./pages/Login"
 import Analyze from "./pages/Analyze"
 import MyAnalyses from "./pages/MyAnalyses"
 import AnalysisDetail from "./pages/AnalysisDetail"
-
-function Home() {
-  return (
-    <div className="p-6">
-      <h1 className="mb-4 text-3xl font-bold">ResuMetrX</h1>
-      <Link to="/login" className="mr-4 text-blue-600 underline">
-        Log in
-      </Link>
-      <Link to="/register" className="text-blue-600 underline">
-        Register
-      </Link>
-    </div>
-  )
-}
+import Home from "./pages/Home"
 
 function Dashboard() {
   const navigate = useNavigate()

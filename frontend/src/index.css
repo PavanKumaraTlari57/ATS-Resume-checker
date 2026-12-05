@@ -1,1 +1,20 @@
 @import "tailwindcss";
+
+@keyframes scan {
+  from {
+    top: 0;
+  }
+  to {
+    top: 100%;
+  }
+}
+
+.scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #8b5cf6, transparent);
+  box-shadow: 0 0 18px 6px rgba(139, 92, 246, 0.55);
+  animation: scan 4s linear forwards;
+}
