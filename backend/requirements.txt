@@ -1,0 +1,23 @@
+# Web framework and server
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+python-multipart==0.0.32
+
+# Database
+SQLAlchemy==2.0.52
+alembic==1.19.1
+psycopg[binary]==3.3.5
+
+# Validation (email-validator is needed for EmailStr)
+pydantic==2.13.5
+email-validator==2.3.0
+
+# Security
+argon2-cffi==25.1.0
+
+# Settings from the .env file
+python-dotenv==1.2.3
+
+# Resume reading and AI
+pymupdf==1.28.2
+google-genai==2.29.0
