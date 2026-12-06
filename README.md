@@ -24,7 +24,7 @@ This project is in active development. A work in progress, not a finished produc
 | Email verification and password reset | Planned |
 | Google login | Planned |
 | Subscription plans | Planned |
-| Database migrations that build all tables from scratch | Planned (the first migration is still empty) |
+| Database setup file (`backend/schema.sql`) | Done. Future changes will use Alembic migrations |
 | Deployment | Planned |
 
 ## Tech stack
@@ -58,7 +58,14 @@ pip install -r requirements.txt
 
 Copy `.env.example` to `.env` and fill in your own values. Never commit the `.env` file.
 
-Create an empty PostgreSQL database for the project. The tables must exist before the app can run. The migrations do not create them yet (see Status), so for now the schema has to be created by hand from the models in `backend/app/models`. The `skills` table uses the `citext` extension, and the tables use `gen_random_uuid()`.
+Create an empty PostgreSQL database for the project, then load the schema file into it and tell Alembic that the database is up to date:
+
+```bash
+psql -d your_database_name -f schema.sql
+alembic stamp head
+```
+
+`schema.sql` creates all the tables, plus the `citext` and `pgcrypto` extensions (the database user needs enough rights to create extensions; on many hosted databases this already works or can be switched on in the dashboard). `alembic stamp head` marks the database as current, so later changes can be applied as normal Alembic migrations.
 
 Start the server:
 
