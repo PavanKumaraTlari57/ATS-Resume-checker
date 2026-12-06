@@ -7,12 +7,23 @@ import {
   useNavigate,
 } from "react-router-dom"
 import api from "./api"
+import PublicLayout from "./components/PublicLayout"
+import Home from "./pages/Home"
 import Register from "./pages/Register"
 import Login from "./pages/Login"
 import Analyze from "./pages/Analyze"
 import MyAnalyses from "./pages/MyAnalyses"
 import AnalysisDetail from "./pages/AnalysisDetail"
-import Home from "./pages/Home"
+
+// A temporary page for the public pages we have not built yet
+function ComingSoon({ title }) {
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-24 text-center">
+      <h1 className="mb-3 text-3xl font-bold">{title}</h1>
+      <p className="text-slate-400">This page is coming soon.</p>
+    </div>
+  )
+}
 
 function Dashboard() {
   const navigate = useNavigate()
@@ -43,7 +54,7 @@ function Dashboard() {
         Analyze a resume
       </Link>
       <Link to="/analyses" className="mb-4 block text-blue-600 underline">
-        My Analyses
+        My analyses
       </Link>
       <button
         onClick={handleLogout}
@@ -59,7 +70,22 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
+        {/* Public pages: navbar and footer around them */}
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/features" element={<ComingSoon title="Features" />} />
+          <Route path="/about" element={<ComingSoon title="About" />} />
+          <Route
+            path="/terms"
+            element={<ComingSoon title="Terms and Conditions" />}
+          />
+          <Route
+            path="/privacy"
+            element={<ComingSoon title="Privacy Policy" />}
+          />
+        </Route>
+
+        {/* Account pages (these get the new look later) */}
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />} />

@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+@theme {
+  --color-navy-950: #070b1a;
+  --color-navy-900: #0b1124;
+  --color-navy-800: #121a33;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 @keyframes scan {
   from {
     top: 0;

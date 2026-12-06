@@ -21,31 +21,12 @@ const features = [
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-slate-900 text-white">
-      {/* Top bar */}
-      <header className="mx-auto flex max-w-5xl items-center justify-between p-4">
-        <Link to="/" className="text-xl font-bold">
-          ResuMetrX
-        </Link>
-
-        <nav className="flex items-center gap-3">
-          <Link to="/login" className="px-3 py-2 text-sm hover:underline">
-            Log in
-          </Link>
-          <Link
-            to="/register"
-            className="rounded bg-blue-600 px-4 py-2 text-sm font-semibold hover:bg-blue-500"
-          >
-            Register
-          </Link>
-        </nav>
-      </header>
-
+    <>
       {/* Hero */}
       <section className="mx-auto max-w-5xl px-4 py-12 text-center">
         <h1 className="mb-4 text-4xl font-bold sm:text-5xl">
-          Resume <span className="text-blue-400">→</span> AI Analysis{" "}
-          <span className="text-blue-400">→</span> Career Insights
+          Resume <span className="text-violet-400">→</span> AI Analysis{" "}
+          <span className="text-violet-400">→</span> Career Insights
         </h1>
 
         <p className="mx-auto mb-10 max-w-2xl text-lg text-slate-300">
@@ -60,13 +41,13 @@ export default function Home() {
         <div className="flex flex-wrap justify-center gap-4">
           <Link
             to="/register"
-            className="rounded bg-blue-600 px-6 py-3 font-semibold hover:bg-blue-500"
+            className="rounded-lg bg-violet-600 px-6 py-3 font-semibold hover:bg-violet-500"
           >
             Get started
           </Link>
           <Link
             to="/login"
-            className="rounded border border-slate-500 px-6 py-3 font-semibold hover:bg-slate-800"
+            className="rounded-lg border border-slate-500 px-6 py-3 font-semibold hover:bg-white/5"
           >
             I already have an account
           </Link>
@@ -78,7 +59,7 @@ export default function Home() {
         {features.map((feature) => (
           <div
             key={feature.title}
-            className="rounded-2xl bg-slate-800 p-6 shadow-lg"
+            className="rounded-2xl bg-navy-800 p-6 shadow-lg"
           >
             <p className="mb-3 text-3xl">{feature.icon}</p>
             <h2 className="mb-2 text-lg font-semibold">{feature.title}</h2>
@@ -86,10 +67,6 @@ export default function Home() {
           </div>
         ))}
       </section>
-
-      <footer className="pb-8 text-center text-sm text-slate-500">
-        ResuMetrX
-      </footer>
-    </div>
+    </>
   )
 }
